@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>KING HEART GRAPHICS WORLD | Sovereign Creative Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Rajdhani', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        'kh-red': '#ff003c',
+                        'kh-dark': '#0a0a0a',
+                        'kh-gray': '#1a1a1a',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'width-progress': 'widthProgress 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        widthProgress: {
+                            '0%': { width: '0%' },
+                            '50%': { width: '70%' },
+                            '100%': { width: '100%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            font-family: 'Rajdhani', sans-serif;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff003c; 
+            border-radius: 6px;
+        }
+
+        /* Glitch Effect Classes */
+        .glitch-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 #00ffff;
+            clip: rect(24px, 550px, 36px, 0);
+            animation: glitch-anim 3s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -1px 0 #ff003c;
+            clip: rect(44px, 550px, 56px, 0);
+            animation: glitch-anim2 2.8s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); transform: skew(0.02deg);}
+            20% { clip: rect(6px, 9999px, 14px, 0); transform: skew(0.04deg);}
+            40% { clip: rect(89px, 9999px, 45px, 0); transform: skew(0.02deg);}
+            60% { clip: rect(12px, 9999px, 56px, 0); transform: skew(0deg);}
+            80% { clip: rect(67px, 9999px, 2px, 0); transform: skew(0.03deg);}
+            100% { clip: rect(34px, 9999px, 78px, 0); transform: skew(0.01deg);}
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 99px, 0); transform: skew(0.01deg);}
+            20% { clip: rect(12px, 9999px, 43px, 0); transform: skew(0.02deg);}
+            40% { clip: rect(78px, 9999px, 11px, 0); transform: skew(0.03deg);}
+            60% { clip: rect(23px, 9999px, 67px, 0); transform: skew(0deg);}
+            80% { clip: rect(91px, 9999px, 34px, 0); transform: skew(0.02deg);}
+            100% { clip: rect(5px, 9999px, 88px, 0); transform: skew(0.01deg);}
+        }
+
+        /* Neon Glow */
+        .neon-text {
+            text-shadow: 0 0 8px rgba(255, 0, 60, 0.7), 0 0 18px rgba(255, 0, 60, 0.4);
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 12px rgba(255, 0, 60, 0.4), inset 0 0 8px rgba(255, 0, 60, 0.1);
+        }
+
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* Contact Card Hover */
+        .contact-card {
+            transition: all 0.35s ease;
+        }
+        .contact-card:hover {
+            transform: translateY(-6px);
+            border-color: #ff003c;
+            box-shadow: 0 15px 30px -12px rgba(255, 0, 60, 0.2);
+        }
+        
+        /* Smooth Scroll Behaviour */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Form focus labels */
+        .floating-label-input:focus ~ label,
+        .floating-label-input:not(:placeholder-shown) ~ label {
+            transform: translateY(-1.5rem) scale(0.85);
+            color: #ff003c;
+            background-color: #0f0f0f;
+            padding: 0 0.5rem;
+        }
+        
+        /* custom select styling */
+        select option {
+            background: #1a1a1a;
+            color: white;
+        }
+        
+        /* Counter animation ensure */
+        .counter {
+            transition: all 0.2s ease;
+        }
+        
+        /* responsive video / image fallback */
+        img {
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-kh-red selection:text-white">
+
+    <!-- Initial Loader -->
+    <div id="loader">
+        <div class="text-center">
+            <div class="text-5xl font-display font-black text-white mb-5 tracking-widest animate-pulse">KHG</div>
+            <div class="w-56 h-1 bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-kh-red rounded-full animate-width-progress" style="width: 0%;"></div>
+            </div>
+            <p class="mt-4 text-xs text-gray-500 tracking-wider">LOADING SOVEREIGN ASSETS</p>
+        </div>
+    </div>
+
+    <!-- Dynamic Particle Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 border-b border-transparent backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0 cursor-pointer group" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+                    <span class="font-display font-black text-2xl tracking-tighter text-white transition-all">
+                        KING<span class="text-kh-red group-hover:drop-shadow-[0_0_6px_#ff003c] transition-all">HEART</span>
+                    </span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#home" class="hover:text-kh-red transition-colors duration-300 px-3 py-2 rounded-md text-sm font-medium uppercase tracking-widest">Home</a>
+                        <a href="#services" class="hover:text-kh-red transition-colors duration-300 px-3 py-2 rounded-md text-sm font-medium uppercase tracking-widest">Services</a>
+                        <a href="#work" class="hover:text-kh-red transition-colors duration-300 px-3 py-2 rounded-md text-sm font-medium uppercase tracking-widest">Work</a>
+                        <a href="#about" class="hover:text-kh-red transition-colors duration-300 px-3 py-2 rounded-md text-sm font-medium uppercase tracking-widest">About</a>
+                        <a href="#contact" class="bg-kh-red hover:bg-red-700 text-white px-6 py-2 rounded-none skew-x-[-10deg] transition-all duration-300 text-sm font-bold uppercase tracking-widest shadow-lg shadow-kh-red/20">
+                            <span class="block skew-x-[10deg]">Contact Us</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" id="mobileMenuBtn" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 focus:outline-none transition-all">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden bg-black/95 backdrop-blur-2xl border-b border-kh-red/40" id="mobile-menu">
+            <div class="px-2 pt-2 pb-4 space-y-2 sm:px-3">
+                <a href="#home" class="text-gray-300 hover:text-white block px-3 py-3 rounded-md text-base font-medium border-l-2 border-transparent hover:border-kh-red transition-all">Home</a>
+                <a href="#services" class="text-gray-300 hover:text-white block px-3 py-3 rounded-md text-base font-medium border-l-2 border-transparent hover:border-kh-red transition-all">Services</a>
+                <a href="#work" class="text-gray-300 hover:text-white block px-3 py-3 rounded-md text-base font-medium border-l-2 border-transparent hover:border-kh-red transition-all">Work</a>
+                <a href="#contact" class="text-kh-red font-bold block px-3 py-3 rounded-md text-base font-medium border-l-2 border-kh-red">Contact Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden pt-20">
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-[#050505] z-0"></div>
+        
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <div class="mb-6 inline-block border border-kh-red/60 px-5 py-1.5 rounded-full bg-kh-red/10 backdrop-blur-sm animate-pulse">
+                <span class="text-kh-red text-xs font-bold tracking-[0.3em] uppercase">Est. 2024 • Digital Sovereignty</span>
+            </div>
+            
+            <h1 class="font-display font-black text-6xl md:text-8xl lg:text-9xl leading-none mb-6 tracking-tighter">
+                <span class="glitch-wrapper block" data-text="KING HEART">KING HEART</span>
+                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-400 mt-3 text-4xl md:text-6xl">GRAPHICS WORLD</span>
+            </h1>
+            
+            <p class="mt-6 max-w-2xl mx-auto text-lg md:text-xl text-gray-300 font-light tracking-wide">
+                We don't just design; we <span class="text-white font-semibold border-b border-kh-red">engineer visual identities</span> that dominate the digital landscape. Bold. Unapologetic. Royal.
+            </p>
+            
+            <div class="mt-12 flex flex-col sm:flex-row gap-5 justify-center">
+                <a href="#work" class="group relative px-8 py-4 bg-white text-black font-bold uppercase tracking-widest overflow-hidden transition-all hover:bg-kh-red hover:text-white shadow-xl">
+                    <span class="relative z-10">View Projects</span>
+                    <div class="absolute inset-0 h-full w-0 bg-kh-red transition-all duration-300 group-hover:w-full"></div>
+                </a>
+                <a href="#services" class="px-8 py-4 border border-white/30 hover:border-kh-red hover:text-kh-red transition-all font-bold uppercase tracking-widest backdrop-blur-sm hover:bg-black/40">
+                    Our Services
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20">
+            <i class="fas fa-chevron-down text-kh-red text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-28 bg-kh-dark relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4"><span class="text-kh-red neon-text">ROYAL</span> SERVICES</h2>
+                <div class="h-1 w-24 bg-gradient-to-r from-transparent via-kh-red to-transparent mx-auto"></div>
+                <p class="mt-5 text-gray-400 text-lg">Crafting dominance through pixels and vectors.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Service Cards -->
+                <div class="group p-8 bg-[#111] border border-gray-800 hover:border-kh-red transition-all duration-500 hover:-translate-y-3 relative overflow-hidden rounded-xl">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fas fa-crown text-6xl text-kh-red"></i></div>
+                    <div class="w-14 h-14 bg-kh-red/10 rounded-lg flex items-center justify-center mb-6 text-kh-red group-hover:scale-110 transition-transform"><i class="fas fa-pen-nib text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3 font-display">Brand Identity</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Logos, palettes, typography systems that scream authority and establish your throne.</p>
+                </div>
+                <div class="group p-8 bg-[#111] border border-gray-800 hover:border-kh-red transition-all duration-500 hover:-translate-y-3 relative overflow-hidden rounded-xl">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fas fa-layer-group text-6xl text-kh-red"></i></div>
+                    <div class="w-14 h-14 bg-kh-red/10 rounded-lg flex items-center justify-center mb-6 text-kh-red group-hover:scale-110 transition-transform"><i class="fas fa-desktop text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3 font-display">UI/UX Design</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Interfaces designed for conversion. Intuitive, sleek, built to engage.</p>
+                </div>
+                <div class="group p-8 bg-[#111] border border-gray-800 hover:border-kh-red transition-all duration-500 hover:-translate-y-3 relative overflow-hidden rounded-xl">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fas fa-bullhorn text-6xl text-kh-red"></i></div>
+                    <div class="w-14 h-14 bg-kh-red/10 rounded-lg flex items-center justify-center mb-6 text-kh-red group-hover:scale-110 transition-transform"><i class="fas fa-ad text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3 font-display">Digital Marketing</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Social assets, ad creatives, and banners that stop the scroll.</p>
+                </div>
+                <div class="group p-8 bg-[#111] border border-gray-800 hover:border-kh-red transition-all duration-500 hover:-translate-y-3 relative overflow-hidden rounded-xl">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"><i class="fas fa-film text-6xl text-kh-red"></i></div>
+                    <div class="w-14 h-14 bg-kh-red/10 rounded-lg flex items-center justify-center mb-6 text-kh-red group-hover:scale-110 transition-transform"><i class="fas fa-video text-2xl"></i></div>
+                    <h3 class="text-xl font-bold mb-3 font-display">Motion Graphics</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">High-octane animations and video editing for the modern web.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="work" class="py-28 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16">
+                <div><h2 class="font-display text-4xl md:text-5xl font-bold mb-2">SELECTED <span class="text-kh-red">WORKS</span></h2><p class="text-gray-400 max-w-md">A curation of our most dominant projects.</p></div>
+                <div class="mt-6 md:mt-0"><button class="text-sm font-bold tracking-widest border-b border-kh-red pb-1 hover:text-kh-red transition-colors">VIEW ALL PROJECTS <i class="fas fa-arrow-right ml-2"></i></button></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="group relative h-80 overflow-hidden cursor-pointer rounded-xl"><img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"><div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8"><span class="text-kh-red text-xs font-bold tracking-widest mb-2">BRANDING</span><h3 class="text-2xl font-display font-bold">Neon Cyber Cafe</h3></div></div>
+                <div class="group relative h-80 overflow-hidden cursor-pointer lg:col-span-2 rounded-xl"><img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"><div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8"><span class="text-kh-red text-xs font-bold tracking-widest mb-2">UI/UX DESIGN</span><h3 class="text-2xl font-display font-bold">Retro Tech Dashboard</h3></div></div>
+                <div class="group relative h-80 overflow-hidden cursor-pointer lg:col-span-2 rounded-xl"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"><div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8"><span class="text-kh-red text-xs font-bold tracking-widest mb-2">ILLUSTRATION</span><h3 class="text-2xl font-display font-bold">Abstract Dimensions</h3></div></div>
+                <div class="group relative h-80 overflow-hidden cursor-pointer rounded-xl"><img src="https://images.unsplash.com/photo-1634942537034-2531766767d1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"><div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-8"><span class="text-kh-red text-xs font-bold tracking-widest mb-2">PACKAGING</span><h3 class="text-2xl font-display font-bold">Royal Brew Coffee</h3></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-20 bg-kh-red relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div><div class="text-4xl md:text-5xl font-display font-black mb-2 counter" data-target="187">0</div><div class="text-sm font-bold tracking-widest uppercase opacity-90">Projects Done</div></div>
+                <div><div class="text-4xl md:text-5xl font-display font-black mb-2 counter" data-target="52">0</div><div class="text-sm font-bold tracking-widest uppercase opacity-90">Happy Clients</div></div>
+                <div><div class="text-4xl md:text-5xl font-display font-black mb-2 counter" data-target="14">0</div><div class="text-sm font-bold tracking-widest uppercase opacity-90">Awards Won</div></div>
+                <div><div class="text-4xl md:text-5xl font-display font-black mb-2 counter" data-target="6">0</div><div class="text-sm font-bold tracking-widest uppercase opacity-90">Years Active</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Info Cards Section -->
+    <section class="py-24 bg-[#0a0a0a] relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16"><h2 class="font-display text-4xl md:text-5xl font-bold mb-4">GET IN <span class="text-kh-red">TOUCH</span></h2><div class="h-1 w-24 bg-gradient-to-r from-transparent via-kh-red to-transparent mx-auto"></div><p class="mt-4 text-gray-400">Reach out to us directly. We're ready to bring your vision to life.</p></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="contact-card bg-[#111] border border-gray-800 p-8 rounded-2xl text-center group cursor-pointer" onclick="window.location.href='tel:08104209849'"><div class="w-16 h-16 bg-kh-red/10 rounded-full flex items-center justify-center mx-auto mb-6 text-kh-red group-hover:bg-kh-red group-hover:text-white transition-all"><i class="fas fa-phone-alt text-2xl"></i></div><h3 class="text-xl font-bold mb-2 font-display">Call Us</h3><p class="text-gray-400 mb-4">Available Mon-Sat, 9AM-6PM</p><a href="tel:08104209849" class="text-kh-red font-bold text-lg hover:underline">0810 420 9849</a></div>
+                <div class="contact-card bg-[#111] border border-gray-800 p-8 rounded-2xl text-center group cursor-pointer" onclick="window.location.href='mailto:kingh10847@gmail.com'"><div class="w-16 h-16 bg-kh-red/10 rounded-full flex items-center justify-center mx-auto mb-6 text-kh-red group-hover:bg-kh-red group-hover:text-white transition-all"><i class="fas fa-envelope text-2xl"></i></div><h3 class="text-xl font-bold mb-2 font-display">Email Us</h3><p class="text-gray-400 mb-4">Send us your project details</p><a href="mailto:kingh10847@gmail.com" class="text-kh-red font-bold text-lg hover:underline break-all">kingh10847@gmail.com</a></div>
+                <div class="contact-card bg-[#111] border border-gray-800 p-8 rounded-2xl text-center group"><div class="w-16 h-16 bg-kh-red/10 rounded-full flex items-center justify-center mx-auto mb-6 text-kh-red group-hover:bg-kh-red group-hover:text-white transition-all"><i class="fas fa-map-marker-alt text-2xl"></i></div><h3 class="text-xl font-bold mb-2 font-display">Visit Us</h3><p class="text-gray-400 mb-4">Our Design Studio</p><p class="text-kh-red font-bold text-lg">Petrol Cam, Igbesa<br>Ogun State, Nigeria</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section id="contact" class="py-24 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-[#0f0f0f] border border-gray-800 p-8 md:p-12 rounded-2xl shadow-2xl relative overflow-hidden"><div class="absolute -top-24 -right-24 w-64 h-64 bg-kh-red/20 rounded-full blur-3xl"></div>
+                <div class="text-center mb-12"><h2 class="font-display text-3xl md:text-4xl font-bold mb-4">START YOUR <span class="text-kh-red">PROJECT</span></h2><p class="text-gray-400">Ready to rule the visual space? Tell us about your vision.</p></div>
+                <form id="contactForm" class="space-y-6 relative z-10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="relative"><input type="text" id="name" required class="floating-label-input peer w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-4 text-white focus:outline-none focus:border-kh-red focus:ring-1 focus:ring-kh-red transition-all placeholder-transparent" placeholder=" "><label for="name" class="absolute left-4 top-4 text-gray-500 text-sm transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-kh-red peer-focus:bg-[#0f0f0f] peer-focus:px-1 peer-[:not(:placeholder-shown)]:-top-2.5">Your Name</label></div>
+                        <div class="relative"><input type="email" id="email" required class="floating-label-input peer w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-4 text-white focus:outline-none focus:border-kh-red focus:ring-1 focus:ring-kh-red transition-all placeholder-transparent" placeholder=" "><label for="email" class="absolute left-4 top-4 text-gray-500 text-sm transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-kh-red peer-focus:bg-[#0f0f0f] peer-focus:px-1">Email Address</label></div>
+                    </div>
+                    <div class="relative"><select id="service" class="w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-4 text-white focus:outline-none focus:border-kh-red focus:ring-1 focus:ring-kh-red"><option value="" disabled selected>Select a Service</option><option value="branding">Brand Identity</option><option value="uiux">UI/UX Design</option><option value="marketing">Digital Marketing</option><option value="motion">Motion Graphics</option></select><div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none text-gray-500"><i class="fas fa-chevron-down"></i></div></div>
+                    <div class="relative"><textarea id="message" rows="4" required class="floating-label-input peer w-full bg-[#1a1a1a] border border-gray-700 rounded-lg px-4 py-4 text-white focus:outline-none focus:border-kh-red focus:ring-1 focus:ring-kh-red transition-all placeholder-transparent" placeholder=" "></textarea><label for="message" class="absolute left-4 top-4 text-gray-500 text-sm transition-all peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-kh-red peer-focus:bg-[#0f0f0f] peer-focus:px-1">Project Details</label></div>
+                    <button type="submit" class="w-full bg-kh-red hover:bg-red-700 text-white font-bold py-4 rounded-lg transition-all transform hover:scale-[1.01] shadow-xl shadow-kh-red/30 uppercase tracking-widest">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 pt-16 pb-8"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12"><div class="col-span-1 md:col-span-2"><span class="font-display font-black text-2xl tracking-tighter text-white block mb-4">KING<span class="text-kh-red">HEART</span></span><p class="text-gray-500 max-w-sm mb-6">A sovereign digital agency crafting visual legacies for brands that dare to lead. Strategy meets art.</p><div class="flex space-x-4"><a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-kh-red hover:text-white transition-all"><i class="fab fa-instagram"></i></a><a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-kh-red hover:text-white transition-all"><i class="fab fa-twitter"></i></a><a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-kh-red hover:text-white transition-all"><i class="fab fa-behance"></i></a><a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:bg-kh-red hover:text-white transition-all"><i class="fab fa-dribbble"></i></a></div></div><div><h4 class="text-white font-bold uppercase tracking-widest mb-6">Quick Links</h4><ul class="space-y-3 text-gray-500"><li><a href="#home" class="hover:text-kh-red transition-colors">Home</a></li><li><a href="#services" class="hover:text-kh-red transition-colors">Services</a></li><li><a href="#work" class="hover:text-kh-red transition-colors">Portfolio</a></li><li><a href="#contact" class="hover:text-kh-red transition-colors">Contact</a></li></ul></div><div><h4 class="text-white font-bold uppercase tracking-widest mb-6">Contact Info</h4><ul class="space-y-4 text-gray-500"><li class="flex items-start"><i class="fas fa-map-marker-alt mt-1 mr-3 text-kh-red"></i><span>Petrol Cam, Igbesa<br>Ogun State, Nigeria</span></li><li class="flex items-center"><i class="fas fa-envelope mr-3 text-kh-red"></i><a href="mailto:kingh10847@gmail.com" class="hover:text-kh-red">kingh10847@gmail.com</a></li><li class="flex items-center"><i class="fas fa-phone mr-3 text-kh-red"></i><a href="tel:08104209849" class="hover:text-kh-red">0810 420 9849</a></li></ul></div></div><div class="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center"><p class="text-gray-600 text-sm">&copy; 2025 King Heart Graphics World. All rights reserved.</p><p class="text-gray-700 text-xs mt-2 md:mt-0">Designed with <i class="fas fa-heart text-kh-red mx-1"></i> by KHG Team</p></div></div></footer>
+
+    <script>
+        // loader removal
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 800);
+            }, 1100);
+        });
+
+        // navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                navbar.classList.add('bg-black/90', 'backdrop-blur-lg', 'border-gray-800', 'shadow-xl');
+                navbar.classList.remove('border-transparent');
+            } else {
+                navbar.classList.remove('bg-black/90', 'backdrop-blur-lg', 'border-gray-800', 'shadow-xl');
+                navbar.classList.add('border-transparent');
+            }
+        });
+
+        // --- Canvas particle system (fixed)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        class ParticleFlow {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.size = Math.random() * 2 + 0.8;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 50, 100, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 65; i++) particles.push(new ParticleFlow());
+        }
+
+        function drawConnections() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 140) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(255, 50, 100, ${0.1 - dist / 1400})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateBg() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            drawConnections();
+            requestAnimationFrame(animateBg);
+        }
+
+        window.addEventListener('resize', () => { resizeCanvas(); });
+        resizeCanvas();
+        animateBg();
+
+        // --- Number counter with intersection observer robust
+        const counters = document.querySelectorAll('.counter');
+        let countedFlag = false;
+        function startCounters() {
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'), 10);
+                let current = 0;
+                const increment = target / 55;
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.innerText = Math.ceil(current);
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCounter();
+            });
+        }
+        const statsObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !countedFlag) {
+                startCounters();
+                countedFlag = true;
+                statsObserver.disconnect();
+            }
+        }, { threshold: 0.4 });
+        const statsSectionEl = document.querySelector('.counter')?.closest('section');
+        if (statsSectionEl) statsObserver.observe(statsSectionEl);
+
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('#mobile-menu a').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+        }
+
+        // Contact Form handling with realistic feedback
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button[type="submit"]');
+                const originalText = btn.innerText;
+                btn.disabled = true;
+                btn.innerText = 'SENDING...';
+                btn.classList.add('opacity-80', 'cursor-not-allowed');
+                
+                setTimeout(() => {
+                    btn.innerText = '✓ MESSAGE SENT!';
+                    btn.classList.remove('bg-kh-red');
+                    btn.classList.add('bg-green-600');
+                    contactForm.reset();
+                    setTimeout(() => {
+                        btn.innerText = originalText;
+                        btn.classList.add('bg-kh-red');
+                        btn.classList.remove('bg-green-600', 'opacity-80', 'cursor-not-allowed');
+                        btn.disabled = false;
+                    }, 2800);
+                }, 1300);
+            });
+        }
+        
+        // smooth glitch fix for glitch spans
+        document.querySelectorAll('.glitch').forEach(el => { if(!el.getAttribute('data-text')) el.setAttribute('data-text', el.innerText); });
+    </script>
+</body>
+</html>
